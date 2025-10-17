@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carga el Corazón para Jade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #ff2a5f;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions {
+            color: #555;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .heart-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .heart {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            transition: transform 0.3s ease, filter 0.5s ease;
+        }
+        
+        .heart:before, .heart:after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 160px;
+            border-radius: 100px 100px 0 0;
+            transition: background-color 0.5s ease;
+        }
+        
+        .heart:before {
+            left: 100px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+            background-color: #e6e6e6;
+        }
+        
+        .heart:after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+            background-color: #e6e6e6;
+        }
+        
+        .heart-fill {
+            position: absolute;
+            width: 100%;
+            height: 0%;
+            background-color: rgba(255, 46, 95, 0.5);
+            bottom: 0;
+            transition: height 0.8s ease;
+            border-radius: 0 0 100px 100px;
+            z-index: 2;
+        }
+        
+        .click-button {
+            background: linear-gradient(to right, #ff4e7e, #ff2a5f);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 8px 20px rgba(255, 46, 95, 0.4);
+            margin: 20px 0;
+        }
+        
+        .click-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(255, 46, 95, 0.5);
+        }
+        
+        .click-button:active {
+            transform: translateY(0);
+        }
+        
+        .progress-text {
+            font-size: 1.3rem;
+            color: #ff2a5f;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .message {
+            font-size: 2rem;
+            color: #ff2a5f;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .hearts-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart-particle {
+            position: absolute;
+            background-color: #ff9ab8;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+        
+        footer {
+            color: #777;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .heart {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .heart:before, .heart:after {
+                width: 75px;
+                height: 120px;
+            }
+            
+            .heart:before {
+                left: 75px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-background" id="hearts-bg"></div>
+    
+    <div class="container">
+        <h1>Carga el Corazón</h1>
+        
+        <p class="instructions">Haz clic en el botón para llenar el corazón de amor. Cuando esté completamente lleno, se revelará un mensaje especial.</p>
+        
+        <div class="heart-container">
+            <div class="heart" id="heart">
+                <div class="heart-fill" id="heart-fill"></div>
+            </div>
+        </div>
+        
+        <div class="progress-text" id="progress">0%</div>
+        
+        <button class="click-button" id="click-button">Clic aquí</button>
+        
+        <div class="message" id="message">¡Te amo Sol😍!</div>
+    </div>
+    
+    <footer>Hazlo con todo tu amor ❤️</footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const heart = document.getElementById('heart');
+            const heartFill = document.getElementById('heart-fill');
+            const progressText = document.getElementById('progress');
+            const clickButton = document.getElementById('click-button');
+            const message = document.getElementById('message');
+            const heartsBg = document.getElementById('hearts-bg');
+            
+            let fillLevel = 0;
+            const maxFill = 100;
+            const fillIncrement = 5;
+            const requiredClicks = maxFill / fillIncrement;
+            
+            // Función para crear partículas de corazón
+            function createHeartParticles() {
+                for (let i = 0; i < 12; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('heart-particle');
+                    
+                    // Tamaño aleatorio
+                    const size = Math.random() * 20 + 8;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    // Posición aleatoria alrededor del botón
+                    const buttonRect = clickButton.getBoundingClientRect();
+                    const x = buttonRect.left + Math.random() * buttonRect.width;
+                    const y = buttonRect.top + Math.random() * buttonRect.height;
+                    
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+                    
+                    // Color aleatorio
+                    const colors = ['#ff4e7e', '#ff2a5f', '#ff9ab8', '#ff7a9d'];
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Animación
+                    const animationDuration = Math.random() * 3 + 2;
+                    particle.style.animation = `float ${animationDuration}s linear forwards`;
+                    
+                    heartsBg.appendChild(particle);
+                    
+                    // Eliminar después de la animación
+                    setTimeout(() => {
+                        particle.remove();
+                    }, animationDuration * 1000);
+                }
+            }
+            
+            // Manejar clic en el botón
+            clickButton.addEventListener('click', function() {
+                if (fillLevel >= maxFill) return;
+                
+                // Aumentar el nivel de llenado
+                fillLevel += fillIncrement;
+                if (fillLevel > maxFill) fillLevel = maxFill;
+                
+                // Actualizar la altura del relleno del corazón
+                heartFill.style.height = `${fillLevel}%`;
+                
+                // Actualizar texto de progreso
+                progressText.textContent = `${fillLevel}%`;
+                
+                // Crear partículas
+                createHeartParticles();
+                
+                // Animar el corazón
+                heart.classList.remove('pulse');
+                void heart.offsetWidth; // Reiniciar animación
+                heart.classList.add('pulse');
+                
+                // Si se alcanza el máximo
+                if (fillLevel === maxFill) {
+                    // Cambiar el color del corazón a rojo completo
+                    const heartParts = document.querySelectorAll('.heart:before, .heart:after');
+                    heartParts.forEach(part => {
+                        part.style.backgroundColor = '#ff2a5f';
+                    });
+                    
+                    // Mostrar mensaje
+                    setTimeout(() => {
+                        message.classList.add('show');
+                    }, 800);
+                    
+                    // Cambiar texto del botón
+                    clickButton.textContent = "❤️ Corazón lleno ❤️";
+                    clickButton.style.background = "linear-gradient(to right, #4caf50, #2e7d32)";
+                    clickButton.style.boxShadow = "0 8px 20px rgba(46, 125, 50, 0.4)";
+                    
+                    // Crear más partículas para celebrar
+                    for (let i = 0; i < 30; i++) {
+                        setTimeout(() => {
+                            createHeartParticles();
+                        }, i * 100);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
